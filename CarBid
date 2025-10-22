@@ -1,0 +1,245 @@
+// create_carbid_site.js
+// Run with: node create_carbid_site.js
+const fs = require('fs');
+const path = require('path');
+
+// Root folder
+const root = path.join(__dirname, 'CarBid');
+if (!fs.existsSync(root)) fs.mkdirSync(root);
+
+// Helper to create files
+function writeFile(filePath, content) {
+    const dir = path.dirname(filePath);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(filePath, content, 'utf8');
+}
+
+// -------------------- Files --------------------
+
+// index.html
+writeFile(path.join(root, 'index.html'), `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarBid</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CarBid</h1>
+    <p class="tagline">Drive your dream for your price.</p>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="listings.html">Browse Cars</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Featured Cars</h2>
+    <div id="featured-cars"></div>
+  </main>
+  <script>
+    const featuredCars = [
+      {id:1, name:"2020 Tesla Model 3", price:"$35,000"},
+      {id:2, name:"2019 BMW M3", price:"$42,000"},
+      {id:3, name:"2018 Audi Q7", price:"$30,000"}
+    ];
+    const container = document.getElementById("featured-cars");
+    featuredCars.forEach(car => {
+      const div = document.createElement("div");
+      div.className = "car-card";
+      div.innerHTML = \`<h3>\${car.name}</h3><p>Starting Bid: \${car.price}</p><a href="car.html?id=\${car.id}">View</a>\`;
+      container.appendChild(div);
+    });
+  </script>
+</body>
+</html>
+`);
+
+// listings.html
+writeFile(path.join(root, 'listings.html'), `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Cars - CarBid</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CarBid</h1>
+    <p class="tagline">Drive your dream for your price.</p>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="listings.html">Browse Cars</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+  <main>
+    <h2>All Cars</h2>
+    <div id="car-list"></div>
+  </main>
+  <script>
+    const cars = [
+      {id:1, name:"2020 Tesla Model 3", price:"$35,000"},
+      {id:2, name:"2019 BMW M3", price:"$42,000"},
+      {id:3, name:"2018 Audi Q7", price:"$30,000"},
+      {id:4, name:"2017 Ford Mustang", price:"$25,000"}
+    ];
+    const listContainer = document.getElementById("car-list");
+    cars.forEach(car => {
+      const div = document.createElement("div");
+      div.className = "car-card";
+      div.innerHTML = \`<h3>\${car.name}</h3><p>Starting Bid: \${car.price}</p><a href="car.html?id=\${car.id}">View</a>\`;
+      listContainer.appendChild(div);
+    });
+  </script>
+</body>
+</html>
+`);
+
+// car.html
+writeFile(path.join(root, 'car.html'), `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Details - CarBid</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CarBid</h1>
+    <p class="tagline">Drive your dream for your price.</p>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="listings.html">Browse Cars</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+  <main>
+    <div id="car-details">
+      <h2 id="car-name"></h2>
+      <p id="car-price"></p>
+      <label for="bid">Your Bid:</label>
+      <input type="number" id="bid" placeholder="Enter bid amount">
+      <button id="place-bid">Place Bid</button>
+      <h3>Bids</h3>
+      <ul id="bid-list"></ul>
+    </div>
+  </main>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const carId = urlParams.get('id');
+    const carData = {1:"Tesla Model 3",2:"BMW M3",3:"Audi Q7",4:"Ford Mustang"};
+    document.getElementById("car-name").innerText = carData[carId] || "Unknown Car";
+    document.getElementById("car-price").innerText = "Starting Bid: $30,000";
+
+    const bids = [];
+    const bidList = document.getElementById("bid-list");
+    document.getElementById("place-bid").addEventListener("click", ()=>{
+      const value = document.getElementById("bid").value;
+      if(value && value>0){
+        bids.push(value);
+        const li = document.createElement("li");
+        li.innerText = `$${value}`;
+        bidList.appendChild(li);
+      }
+    });
+  </script>
+</body>
+</html>
+`);
+
+// admin.html
+writeFile(path.join(root, 'admin.html'), `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - CarBid</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CarBid Admin</h1>
+    <p class="tagline">Drive your dream for your price.</p>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="listings.html">Browse Cars</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+  <main>
+    <h2>Manage Auctions</h2>
+    <p>Currently, auctions can be manually opened or closed in the backend (Node.js server).</p>
+    <p>Future updates can add GUI for admin controls.</p>
+  </main>
+</body>
+</html>
+`);
+
+// style.css
+writeFile(path.join(root, 'style.css'), `
+body {
+  font-family: Arial, sans-serif;
+  margin:0;
+  padding:0;
+  background:#f9f9f9;
+  color:#333;
+}
+
+header {
+  background:#fff;
+  padding:20px;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+header h1 {
+  margin:0;
+  color:#007bff;
+}
+
+header .tagline {
+  font-size:1rem;
+  color:#555;
+}
+
+nav a {
+  margin:0 10px;
+  text-decoration:none;
+  color:#007bff;
+}
+
+nav a:hover {
+  text-decoration:underline;
+}
+
+main {
+  padding:20px;
+}
+
+.car-card {
+  background:#fff;
+  padding:15px;
+  margin:10px 0;
+  border-radius:5px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.1);
+}
+`);
+
+// server.js
+writeFile(path.join(root, 'server.js'), `
+const express = require('express');
+const app = express();
+const path = require('path');
+const sqlite3 = require('sqlite3').verbose();
+const bodyParser = require('body-parser');
+
+const
